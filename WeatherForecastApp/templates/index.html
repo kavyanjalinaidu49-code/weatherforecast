@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyCast | Weather Forecast</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">☀ Sky<span>Cast</span></a>
+        <div class="nav-tag">🌍 YOUR WEATHER, YOUR WORLD</div>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <div class="pill">✨ YOUR PERSONAL WEATHER STATION</div>
+            <h1>Discover the Weather<br><span>Around You.</span></h1>
+            <p class="hero-text">
+                Explore live weather conditions, upcoming temperatures,
+                and weather alerts — all in one beautiful place.
+            </p>
+
+            <form method="POST" action="/" class="search-form">
+                <span class="location-icon">📍</span>
+                <input
+                    type="text"
+                    name="city"
+                    placeholder="Enter a city, e.g. Hyderabad"
+                    value="{{ city }}"
+                    aria-label="City name"
+                    required
+                >
+                <button type="submit">Search Weather <span>→</span></button>
+            </form>
+            <p class="hint">Try Hyderabad, Sathupalli, Delhi or Mumbai</p>
+        </section>
+
+        {% if error %}
+        <div class="error-message">
+            <span>⚠️</span> {{ error }}
+        </div>
+        {% endif %}
+
+        {% if weather %}
+
+        <section class="current-card">
+            <div class="current-top">
+                <div>
+                    <p class="eyebrow">CURRENT WEATHER</p>
+                    <h2>📍 {{ weather.city }}</h2>
+                    <p class="country">{{ weather.country }}</p>
+                    <p class="condition">{{ weather.condition.text }}</p>
+                    <p class="local-time">🕒 {{ weather.last_updated }}</p>
+                </div>
+                <div class="main-weather">
+                    <img src="https:{{ weather.condition.icon }}" alt="Weather condition">
+                    <div class="temperature">{{ weather.temp_c }}<span>°C</span></div>
+                    <p>Feels like {{ weather.feelslike_c }}°C</p>
+                </div>
+            </div>
+
+            <div class="weather-details">
+                <div class="detail-item">
+                    <div class="detail-icon purple">💧</div>
+                    <div><span>Humidity</span><strong>{{ weather.humidity }}%</strong></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon blue">💨</div>
+                    <div><span>Wind Speed</span><strong>{{ weather.wind_kph }} km/h</strong></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon orange">☀️</div>
+                    <div><span>UV Index</span><strong>{{ weather.uv }}</strong></div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-icon pink">🌡️</div>
+                    <div><span>Feels Like</span><strong>{{ weather.feelslike_c }}°C</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PLAN AHEAD</p>
+                    <h2>📅 3-Day Forecast</h2>
+                </div>
+                <span class="section-label">UPCOMING WEATHER</span>
+            </div>
+
+            <div class="forecast-grid">
+                {% for day in forecast %}
+                <article class="forecast-card">
+                    <p class="forecast-date">{{ day.date }}</p>
+                    <img src="https:{{ day.day.condition.icon }}" alt="{{ day.day.condition.text }}">
+                    <h3>{{ day.day.condition.text }}</h3>
+                    <div class="forecast-temps">
+                        <strong>{{ day.day.maxtemp_c }}°</strong>
+                        <span>{{ day.day.mintemp_c }}°</span>
+                    </div>
+                    <div class="forecast-bottom">
+                        <span>💧 {{ day.day.daily_chance_of_rain }}% rain</span>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="alerts-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">STAY INFORMED</p>
+                    <h2>🚨 Weather Alerts</h2>
+                </div>
+            </div>
+
+            {% if alerts %}
+                {% for alert in alerts %}
+                <article class="alert-card">
+                    <h3>⚠️ {{ alert.headline or alert.event }}</h3>
+                    <p>{{ alert.desc }}</p>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="no-alerts">
+                    <span>🛡️</span>
+                    <div>
+                        <h3>No alerts reported</h3>
+                        <p>The weather provider returned no active alerts for this search. This does not guarantee that no hazards exist.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+
+        {% else %}
+
+        <section class="welcome-section">
+            <div class="welcome-icon">🌤️</div>
+            <h2>Your Weather Journey<br>Starts Here</h2>
+            <p>Search for a city above to discover its current conditions, upcoming temperatures and available weather alerts.</p>
+            <div class="feature-grid">
+                <div class="feature"><span>🌡️</span><strong>Live Conditions</strong><small>Current weather details</small></div>
+                <div class="feature"><span>📅</span><strong>3-Day Forecast</strong><small>Plan your days ahead</small></div>
+                <div class="feature"><span>🚨</span><strong>Weather Alerts</strong><small>Available alert information</small></div>
+            </div>
+        </section>
+
+        {% endif %}
+
+        <section class="bottom-banner">
+            <span>🌈</span>
+            <div>
+                <h3>Every forecast tells a story.</h3>
+                <p>Stay curious, stay prepared, and make every day count.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="footer-logo">☀ SkyCast</div>
+        <p>Weather Forecast Application · Powered by WeatherAPI.com</p>
+        <p class="footer-small">Weather information may change. Always follow official emergency guidance.</p>
+    </footer>
+
+</body>
+</html>
